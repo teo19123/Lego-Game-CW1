@@ -35,6 +35,11 @@ public class PlayerMovement : MonoBehaviour
 
     Vector3 moveDirection;
 
+    float slowTimer;
+    float baseSpeed = -1f;
+
+    public bool IsSlowed => slowTimer > 0f;
+
     Rigidbody rb;
 
     private void Start()
@@ -47,6 +52,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+            if (slowTimer <= 0f) moveSpeed = baseSpeed;
+        }
         // ground check
         grounded = Physics.CheckSphere(groundCheck.position, groundDistance, whatIsGround);
 
@@ -121,31 +131,20 @@ public class PlayerMovement : MonoBehaviour
         readyToJump = true;
     }
 
-    //void Update()
-    //{
-        //TickSlow();
 
-        
-    //}
 
-    /// <summary>Slow the player to `multiplier` of normal speed for `duration` seconds.</summary>
-    //public void ApplySlow(float multiplier, float duration)
-    //{
-        //slowMultiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
-        //slowTimer = Mathf.Max(slowTimer, duration);
-    //}
+    public void ApplySlow(float multiplier, float duration)
+    {
+        if (baseSpeed < 0f) baseSpeed = moveSpeed;   // remember normal speed once
+        moveSpeed = baseSpeed * multiplier;
+        slowTimer = duration;
 
-    //void TickSlow()
-    //{
-        //if (slowTimer <= 0f) return;
-        //slowTimer -= Time.deltaTime;
-        //if (slowTimer <= 0f) slowMultiplier = 1f;
-    //}
+        // Instant "bump" feel: cut current speed too
+        var rb = GetComponent<Rigidbody>();
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x * multiplier,
+                                        rb.linearVelocity.y,
+                                        rb.linearVelocity.z * multiplier);
+    }
 
-    // CharacterController doesn't get OnCollisionEnter, so solid obstacles are detected here.
-    //void OnControllerColliderHit(ControllerColliderHit hit)
-    //{
-        //var obstacle = hit.collider.GetComponentInParent<Obstacle>();
-        //if (obstacle) obstacle.Hit(this);
-    //}
+
 }
