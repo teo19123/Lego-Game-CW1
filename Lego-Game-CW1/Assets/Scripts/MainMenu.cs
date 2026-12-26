@@ -15,7 +15,7 @@ public class MainMenu : MonoBehaviour
     }
     public void PlayGame()
     {
-        SceneManager.LoadScene("pizzaDeliveryScene");
+        SceneManager.LoadScene("SampleScene");
     }
     public void QuitGame()
     {

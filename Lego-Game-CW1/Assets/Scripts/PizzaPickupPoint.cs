@@ -9,6 +9,11 @@ public class PizzaPickupPoint : MonoBehaviour
 
     private bool playerInRange;
 
+    private void Start()
+    {
+        deliveryTimer.SetWaypoint(player.GetComponentInChildren<arrow>(), transform);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other == player)

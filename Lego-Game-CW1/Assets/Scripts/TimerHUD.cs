@@ -15,8 +15,22 @@ public class TimerHUD : MonoBehaviour
     private int deliveryIndex;
     private int totalScore;
 
+    private arrow waypoint;
+    private Transform shop;
+
+    public void SetWaypoint(arrow indicator, Transform pickup)
+    {
+        waypoint = indicator;
+        shop = pickup;
+        UpdateDeliveryDisplay();
+    }
+
     private void Awake()
     {
+        // Only one component should write the order label.
+        if (TryGetComponent(out DeliveryTargetHUD legacy) && legacy.targetText == destinationText)
+            legacy.enabled = false;
+
         deliveryDuration = Mathf.Max(0f, timeLeft);
         timeLeft = deliveryDuration;
         UpdateTimerDisplay();
@@ -69,7 +83,16 @@ public class TimerHUD : MonoBehaviour
         if (scoreText != null)
             scoreText.text = $"SCORE  {totalScore}";
 
-        if (destinationText == null || deliveryPoints == null || deliveryPoints.Length == 0)
+        if (deliveryPoints == null || deliveryPoints.Length == 0)
+            return;
+
+        if (waypoint != null)
+        {
+            waypoint.gameObject.SetActive(deliveryIndex < deliveryPoints.Length);
+            waypoint.target = deliveryStarted ? deliveryPoints[deliveryIndex].transform : shop;
+        }
+
+        if (destinationText == null)
             return;
 
         if (deliveryIndex == deliveryPoints.Length)
