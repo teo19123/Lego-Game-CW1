@@ -12,6 +12,30 @@ public class PizzaDeliveryPoint : MonoBehaviour
 
     public string DestinationName => destinationName;
 
+    private MeshRenderer highlight;
+
+    public void ShowZone(bool visible)
+    {
+        if (visible && highlight == null)
+        {
+            var box = GetComponent<BoxCollider>();
+            var volume = new GameObject("Delivery zone highlight");
+            volume.transform.SetParent(transform, false);
+            volume.transform.localPosition = box.center;
+            volume.transform.localScale = box.size;
+            volume.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+
+            highlight = volume.AddComponent<MeshRenderer>();
+            highlight.sharedMaterial = UnityEngine.UI.Graphic.defaultGraphicMaterial;
+            var tint = new MaterialPropertyBlock();
+            tint.SetColor("_Color", new Color(0.1f, 1f, 0.25f, 0.22f));
+            highlight.SetPropertyBlock(tint);
+        }
+
+        if (highlight != null)
+            highlight.enabled = visible;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other == player)

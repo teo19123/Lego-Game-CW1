@@ -86,6 +86,9 @@ public class TimerHUD : MonoBehaviour
         if (deliveryPoints == null || deliveryPoints.Length == 0)
             return;
 
+        for (int i = 0; i < deliveryPoints.Length; i++)
+            deliveryPoints[i].ShowZone(deliveryStarted && i == deliveryIndex);
+
         if (waypoint != null)
         {
             waypoint.gameObject.SetActive(deliveryIndex < deliveryPoints.Length);
